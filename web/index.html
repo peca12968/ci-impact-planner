@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CI 測試規劃器</title>
+  <meta name="description" content="從專案相依和 Git 變更路徑規劃建置及測試，核對 CI 完工回報。">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./workbench.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>CI 測試規劃器</h1>
+      <p>依專案相依排出建置與測試順序，再核對完工回報。輸入資料在瀏覽器內處理。</p>
+    </header>
+    <div class="workspace">
+      <form id="planner" class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">規劃輸入</h2>
+        <label for="manifest">專案清單 JSON</label>
+        <textarea id="manifest" rows="9" required spellcheck="false"></textarea>
+        <label for="paths">Git 變更路徑</label>
+        <textarea id="paths" rows="4" spellcheck="false" aria-describedby="paths-hint"></textarea>
+        <p class="hint" id="paths-hint">每行一個相對路徑。留空可查看無變更時的計畫。</p>
+        <label for="receipt">完工回報 JSON（選填）</label>
+        <textarea id="receipt" rows="5" spellcheck="false"></textarea>
+        <div class="sample">
+          <label for="scenario">範例情境</label>
+          <select id="scenario">
+            <option value="">網頁專案變更</option>
+            <option value="passing">回報全部通過</option>
+            <option value="early_test">測試過早啟動</option>
+            <option value="missing_build">缺少上游建置回報</option>
+            <option value="failed_test">測試回報失敗</option>
+          </select>
+          <button id="load-sample" type="button">載入範例</button>
+        </div>
+        <button class="primary" type="submit">重算計畫</button>
+      </form>
+      <section class="panel" aria-labelledby="result-heading">
+        <h2 id="result-heading">規劃結果</h2>
+        <p id="status" role="status">等待輸入</p>
+        <p id="error" role="alert" hidden></p>
+        <div id="results" hidden>
+          <dl class="summary" id="counts"></dl>
+          <p id="mode"></p>
+          <h3>執行階段</h3>
+          <ol id="stages" class="stages"></ol>
+          <section id="receipt-result" aria-labelledby="receipt-heading" hidden>
+            <h3 id="receipt-heading">完工回報判定</h3>
+            <p id="verdict"></p>
+            <ul id="issues"></ul>
+          </section>
+          <details>
+            <summary>計畫識別碼</summary>
+            <code id="fingerprint"></code>
+          </details>
+          <button id="download" type="button">下載結果 JSON</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

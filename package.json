@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "demo": "node cli.js examples/projects.json packages/contracts/schema.json"
+    "demo": "node cli.js examples/projects.json packages/contracts/schema.json",
+    "build:web": "node scripts/build-web.mjs"
   },
-  "engines": {"node": ">=22"}
+  "engines": {
+    "node": ">=22"
+  }
 }

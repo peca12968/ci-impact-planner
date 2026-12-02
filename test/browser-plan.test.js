@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { browserReport, changedPaths } from "../browser-plan.js";
+import { browserReport, changedPaths, explainProject } from "../browser-plan.js";
 
 const manifestFile = new URL("../examples/projects.json", import.meta.url);
 const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
@@ -41,4 +41,28 @@ test("custom input computes new stages, preserves spaces and fails safe for unow
   assert.equal(full.mode, "full");
   assert.equal(full.selected, 2);
   assert.deepEqual(full.unowned, ["tools/pipeline.yml"]);
+});
+
+test("project explanations match CLI and stay separate from the receipt fingerprint", async () => {
+  const cli = fileURLToPath(new URL("../cli.js", import.meta.url));
+  const compare = (files, name) => {
+    const native = spawnSync(process.execPath, [cli, "--why", name, fileURLToPath(manifestFile), ...files], { encoding: "utf8" });
+    assert.equal(native.status, 0, native.stderr);
+    const why = explainProject(manifest, files, name);
+    assert.deepEqual(why, JSON.parse(native.stdout).why);
+    return why;
+  };
+  const before = await browserReport(manifest, paths, cases[0].receipt);
+  assert.equal(compare(paths, "api").selected, false);
+  assert.deepEqual(compare(paths, "docs").causes, []);
+  assert.deepEqual(compare(paths, "web").causes, [{ files: paths, chain: ["web"] }]);
+  assert.deepEqual(compare(paths, "checkout-e2e").causes, [{ files: paths, chain: ["web", "checkout-e2e"] }]);
+  const shared = ["packages/contracts/schema.json", "apps/api/tax rules.js"];
+  assert.deepEqual(compare(shared, "checkout-e2e").causes, [
+    { files: [shared[1]], chain: ["api", "checkout-e2e"] },
+    { files: [shared[0]], chain: ["contracts", "api", "checkout-e2e"] },
+  ]);
+  assert.deepEqual(compare(["package-lock.json"], "docs").fullReasons, ["unowned_paths"]);
+  assert.equal(compare([], "docs").selected, false);
+  assert.deepEqual(await browserReport(manifest, paths, cases[0].receipt), before);
 });

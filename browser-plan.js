@@ -5,6 +5,10 @@ export function changedPaths(input) {
   return input.split(/\r?\n/).filter(Boolean);
 }
 
+export function explainProject(manifest, paths, project) {
+  return plan(manifest, paths, null, project).why;
+}
+
 export async function browserReport(manifest, paths, receipt) {
   const report = plan(manifest, paths, null, null, { buildPlan: true });
   const data = new TextEncoder().encode(fingerprintInput(report, manifest));

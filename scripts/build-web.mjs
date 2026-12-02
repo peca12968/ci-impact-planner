@@ -12,5 +12,6 @@ const manifest = await fromRepo("examples/projects.json");
 const [{ cases }] = await fromRepo("examples/run-check-demo.json");
 await writeFile(new URL("samples.json", output), JSON.stringify({
   manifest, paths: ["apps/web/button.ts"],
+  pathCases: { shared: ["packages/contracts/schema.json"], unowned: ["package-lock.json"] },
   receipts: Object.fromEntries(cases.map(({ scenario, receipt }) => [scenario, receipt])),
 }) + "\n");

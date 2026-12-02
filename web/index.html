@@ -30,6 +30,8 @@
           <label for="scenario">範例情境</label>
           <select id="scenario">
             <option value="">網頁專案變更</option>
+            <option value="shared">共用契約變更</option>
+            <option value="unowned">根目錄檔案變更</option>
             <option value="passing">回報全部通過</option>
             <option value="early_test">測試過早啟動</option>
             <option value="missing_build">缺少上游建置回報</option>
@@ -48,6 +50,15 @@
           <p id="mode"></p>
           <h3>執行階段</h3>
           <ol id="stages" class="stages"></ol>
+          <section id="project-inspector" aria-labelledby="inspector-heading">
+            <h3 id="inspector-heading">專案選擇原因</h3>
+            <label for="inspect-project">查看專案</label>
+            <select id="inspect-project"></select>
+            <div id="project-details" hidden>
+              <p id="project-outcome" aria-live="polite"></p>
+              <ul id="project-reasons"></ul>
+            </div>
+          </section>
           <section id="receipt-result" aria-labelledby="receipt-heading" hidden>
             <h3 id="receipt-heading">完工回報判定</h3>
             <p id="verdict"></p>

@@ -1,4 +1,4 @@
-import { browserReport, changedPaths } from "./browser-plan.js";
+import { browserReport, changedPaths, explainProject } from "./browser-plan.js";
 
 const $ = id => document.getElementById(id);
 const form = $("planner");
@@ -33,7 +33,47 @@ function finding(issue) {
   return kind[issue.kind] + " " + issue.project + " · " + reason[issue.code];
 }
 
-function show(report) {
+
+function projectButton(project, type) {
+  const button = text("button", project);
+  button.type = "button";
+  button.setAttribute("aria-label", "查看 " + kind[type] + " " + project + " 的原因");
+  button.addEventListener("click", () => {
+    inspectProject(project);
+    $("inspect-project").focus();
+  });
+  return button;
+}
+
+function inspectProject(project) {
+  if (!current) return;
+  $("inspect-project").value = project;
+  const details = $("project-details");
+  details.hidden = !project;
+  current.why = undefined;
+  if (!project) return;
+  const { report, data, inputs } = current;
+  const explanation = explainProject(data, inputs, project);
+  current.why = explanation;
+  const entry = report.buildPlan.buildOnly.find(item => item.project === project);
+  $("project-outcome").textContent = explanation.selected ? "建置並測試" : entry ? "僅建置" : "本次略過";
+  const reasons = [];
+  if (explanation.fullReasons.includes("unowned_paths")) {
+    reasons.push(text("li", "全量驗證 · 無法歸屬的路徑 " + report.unowned.join("、")));
+  }
+  for (const cause of explanation.causes) {
+    const reason = text("li", cause.chain.length === 1 ? "直接變更 · " + cause.chain[0] : "相依路徑 · " + cause.chain.join(" → "));
+    const files = document.createElement("ul");
+    files.append(...cause.files.map(file => text("li", file)));
+    reason.append(files);
+    reasons.push(reason);
+  }
+  if (entry) reasons.push(text("li", "直接使用建置產物 · " + entry.requiredBy.join("、")));
+  if (!reasons.length) reasons.push(text("li", inputs.length ? "本次變更影響其他專案。" : "這次沒有變更路徑。"));
+  $("project-reasons").replaceChildren(...reasons);
+}
+
+function show(report, documents) {
   const builds = report.buildPlan.stages.flat().length;
   $("counts").replaceChildren(metric("需建置", builds), metric("需測試", report.selected), metric("專案總數", report.total));
   $("mode").textContent = report.unowned.length
@@ -41,9 +81,15 @@ function show(report) {
     : report.selected ? "依變更範圍與專案相依規劃" : "無變更路徑，無需建置或測試";
   $("stages").replaceChildren(...report.runPlan.stages.map(step => {
     const row = document.createElement("li");
-    row.append(text("strong", kind[step.kind]), text("span", step.projects.join("、")));
+    const projects = document.createElement("div");
+    projects.className = "stage-projects";
+    projects.append(...step.projects.map(project => projectButton(project, step.kind)));
+    row.append(text("strong", kind[step.kind]), projects);
     return row;
   }));
+  const options = documents.projects.map(project => project.name).sort().map(name => new Option(name, name));
+  $("inspect-project").replaceChildren(new Option("選擇專案", ""), ...options);
+  $("project-details").hidden = true;
   $("fingerprint").textContent = report.runPlan.id;
   const check = report.runCheck;
   $("receipt-result").hidden = !check;
@@ -88,8 +134,8 @@ async function calculate() {
     const criteria = receipt.value.trim() ? parse(receipt, "完工回報") : undefined;
     const report = await browserReport(data, inputs, criteria);
     if (token !== attempt) return;
-    show(report);
-    current = report;
+    show(report, data);
+    current = { report, data, inputs };
     $("status").textContent = "已完成計算";
   } catch (error) {
     fail(error, token);
@@ -103,8 +149,8 @@ async function loadSample() {
     const sample = await sampleData;
     if (token !== attempt) return;
     manifest.value = JSON.stringify(sample.manifest, null, 2);
-    paths.value = sample.paths.join("\n");
-    receipt.value = key ? JSON.stringify(sample.receipts[key], null, 2) : "";
+    paths.value = (sample.pathCases?.[key] ?? sample.paths).join("\n");
+    receipt.value = sample.receipts[key] ? JSON.stringify(sample.receipts[key], null, 2) : "";
     await calculate();
   } catch (error) {
     fail(error, token);
@@ -119,13 +165,14 @@ for (const input of [manifest, paths, receipt]) {
   input.addEventListener("input", () => reset("輸入已變更，請重算計畫。"));
 }
 $("load-sample").addEventListener("click", loadSample);
+$("inspect-project").addEventListener("change", event => inspectProject(event.currentTarget.value));
 $("download").addEventListener("click", () => {
   if (!current) return;
-  const data = JSON.stringify(current, null, 2) + "\n";
+  const data = JSON.stringify({ ...current.report, why: current.why }, null, 2) + "\n";
   const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "ci-impact-" + current.runPlan.id.slice(0, 12) + ".json";
+  link.download = "ci-impact-" + current.report.runPlan.id.slice(0, 12) + ".json";
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 });

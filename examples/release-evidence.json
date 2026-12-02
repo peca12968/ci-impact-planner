@@ -1,0 +1,21 @@
+{
+  "artifact": {
+    "repository": "example/release-app",
+    "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "runs": [
+    {
+      "id": 24,
+      "run_number": 11,
+      "run_attempt": 1,
+      "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "head_branch": "main",
+      "path": ".github/workflows/system.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "repository": "example/release-app",
+      "head_repository": "example/release-app"
+    }
+  ]
+}

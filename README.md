@@ -11,6 +11,21 @@
 
 在同一個儲存庫開發 API、前端與共用套件時，修改共用資料結構可能需要三個團隊一起重測。這個 Node.js CLI 讀取專案相依圖及 Git 的變更路徑，輸出需要重測的專案，並分組列出可以平行執行的測試。
 
+## 驗證線上部署版本
+
+從 CI 工作台開啟 [發布版本查核](https://peca-app-demos.peca12968.chatgpt.site/ci-impact/release.html)。輸入候選 SHA、儲存庫、分支與 workflow 檔名，貼上部署與 GitHub Actions 的證據。用「查核本站最新版本」可讀取此 Demo 的部署清單與 GitHub 分支最新提交。其他公開儲存庫可貼入部署清單，再查詢指定 workflow 的推送回報與提交關係。
+
+核對的是部署清單回報的來源提交，和指定流程的最新推送嘗試。候選已通過 CI 時，若網站仍是候選提交的祖先，顯示「CI 通過，等待部署」。若版本分岔、網站比目標更新，或最新 CI 未通過，畫面會列出原因。缺少部署清單、提交關係或 CI 時，顯示證據不足。離線輸入會標明資料來自使用者。
+
+在命令列可使用同一套判定：
+
+```sh
+node release-cli.js examples/release-target.json examples/release-evidence.json
+node release-cli.js target.json deployment-evidence.json --github
+```
+
+輸出為 JSON。結束碼 0 表示發布已驗證，1 表示尚未驗證，2 表示輸入格式有誤。部署清單的 `artifact` 物件包含完整 `repository`（`owner/repository`）及 `commit`（40 位 SHA）。隨附的離線範例也展示 `runs` 和 `comparison` 欄位。使用 `--github` 時保留輸入的部署清單，重新查詢公開 GitHub 上的 CI 與提交關係。[測試](test/release-check.test.js)涵蓋舊回報、重跑、分岔和 GitHub 讀取失敗。
+
 ## 一分鐘示範
 
 使用 Node.js 22 或更新版本，零第三方依賴。

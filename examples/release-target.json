@@ -1,0 +1,6 @@
+{
+  "repository": "example/release-app",
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "branch": "main",
+  "workflow": "system.yml"
+}

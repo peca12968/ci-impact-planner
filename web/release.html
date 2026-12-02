@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>發布版本查核｜CI 測試規劃器</title>
+  <meta name="description" content="比較候選提交、部署清單與對應 GitHub Actions 回報。">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./release.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <nav class="tool-nav"><a href="./">CI 測試規劃器</a></nav>
+      <h1>發布版本查核</h1>
+      <p>比較候選提交、部署清單與指定的 CI 工作流程。可載入範例、貼上 JSON，或查詢公開 GitHub 儲存庫。</p>
+    </header>
+    <div class="workspace">
+      <form id="release" class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">查核輸入</h2>
+        <div class="sample">
+          <label for="scenario">自製範例</label>
+          <select id="scenario">
+            <option value="stale">CI 通過，線上舊版</option>
+            <option value="verified">線上版本與 CI 相符</option>
+            <option value="pending">最新一輪 CI 仍在跑</option>
+            <option value="diverged">提交歷史分岔</option>
+          </select>
+          <button id="sample" type="button">載入範例</button>
+        </div>
+        <label for="repository">GitHub 儲存庫</label>
+        <input id="repository" name="repository" placeholder="owner/project" autocomplete="off" spellcheck="false" required>
+        <div class="target-fields">
+          <label for="branch">分支<input id="branch" name="branch" placeholder="main" autocomplete="off" spellcheck="false" required></label>
+          <label for="workflow">工作流程檔名<input id="workflow" name="workflow" placeholder="system.yml" autocomplete="off" spellcheck="false" required></label>
+        </div>
+        <label for="commit">候選提交 SHA</label>
+        <input id="commit" name="commit" autocomplete="off" spellcheck="false" maxlength="40" required>
+        <label for="evidence">部署與 CI 證據 JSON</label>
+        <textarea id="evidence" rows="9" spellcheck="false" aria-describedby="hint" required></textarea>
+        <p class="hint" id="hint">可貼入 CLI 的輸入。查詢 GitHub 時使用上方的提交與清單中的部署版本。</p>
+        <div class="sample release-actions">
+          <button class="primary">查核輸入</button>
+          <button id="fetch-github" type="button">查詢 GitHub 證據</button>
+          <button id="current-site" type="button">查核本站最新版本</button>
+        </div>
+      </form>
+      <section class="panel" aria-labelledby="result-heading">
+        <h2 id="result-heading">查核結果</h2>
+        <p id="status" role="status">等待輸入</p>
+        <p id="error" role="alert" hidden></p>
+        <div id="result" hidden>
+          <p id="verdict"></p>
+          <p class="hint" id="provenance"></p>
+          <dl class="release-results" id="facts"></dl>
+          <ul id="notices" hidden></ul>
+          <p><a id="run-link" hidden>查看 GitHub Actions 回報</a></p>
+          <button id="export" type="button">下載查核 JSON</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

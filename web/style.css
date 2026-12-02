@@ -45,3 +45,13 @@ code { overflow-wrap: anywhere; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   main { padding-top: 1.25rem; }
 }
+.tool-nav { font-size: .94rem; margin-bottom: .65rem; }
+.tool-nav a { color: #145261; text-underline-offset: .2em; }
+#release input { width: 100%; min-width: 0; font: inherit; color: inherit; padding: .5rem; border: 1px solid #849da7; border-radius: .35rem; background: #f7fafb; }
+#release input:focus-visible { outline: 3px solid #136e78; outline-offset: 2px; }
+.target-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.release-actions { margin-top: .8rem; align-items: center; }
+.release-actions .primary { margin: 0; }
+.release-results { display: grid; gap: .2rem; }
+.release-results dt { font-weight: 650; }
+.release-results dd { margin: 0 0 .65rem; overflow-wrap: anywhere; }

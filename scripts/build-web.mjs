@@ -2,7 +2,7 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 
 const here = new URL("../", import.meta.url);
 const output = new URL("dist/", here);
-const entries = ["web/index.html", "web/style.css", "web/workbench.js", "browser-plan.js", "planner.js", "run-result.js"];
+const entries = ["web/index.html", "web/style.css", "web/workbench.js", "browser-plan.js", "planner.js", "run-result.js", "web/release.html", "web/release.js", "release-check.js", "release-github.js", "examples/release-samples.json"];
 await mkdir(output, { recursive: true });
 for (const file of entries) {
   await copyFile(new URL(file, here), new URL(file.split("/").at(-1), output));

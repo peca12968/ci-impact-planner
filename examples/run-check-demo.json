@@ -1,0 +1,458 @@
+[
+  {
+    "runPlan": {
+      "id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+      "stages": [
+        {
+          "kind": "build",
+          "projects": [
+            "contracts"
+          ]
+        },
+        {
+          "kind": "build",
+          "projects": [
+            "api",
+            "web"
+          ]
+        },
+        {
+          "kind": "build",
+          "projects": [
+            "checkout-e2e"
+          ]
+        },
+        {
+          "kind": "test",
+          "projects": [
+            "web"
+          ]
+        },
+        {
+          "kind": "test",
+          "projects": [
+            "checkout-e2e"
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "scenario": "passing",
+        "exit_status": 0,
+        "receipt": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "steps": [
+            {
+              "kind": "build",
+              "project": "contracts",
+              "started_ms": 0,
+              "finished_ms": 10,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "api",
+              "started_ms": 10,
+              "finished_ms": 20,
+              "status": "restored"
+            },
+            {
+              "kind": "build",
+              "project": "web",
+              "started_ms": 10,
+              "finished_ms": 20,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "checkout-e2e",
+              "started_ms": 20,
+              "finished_ms": 30,
+              "status": "built"
+            },
+            {
+              "kind": "test",
+              "project": "web",
+              "started_ms": 30,
+              "finished_ms": 40,
+              "status": "passed"
+            },
+            {
+              "kind": "test",
+              "project": "checkout-e2e",
+              "started_ms": 40,
+              "finished_ms": 50,
+              "status": "passed"
+            }
+          ]
+        },
+        "runCheck": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "ready": true,
+          "stages": [
+            {
+              "stage": 1,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 2,
+              "kind": "build",
+              "expected": 2,
+              "succeeded": 2,
+              "cleared": true
+            },
+            {
+              "stage": 3,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 4,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 5,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            }
+          ],
+          "issues": []
+        }
+      },
+      {
+        "scenario": "early_test",
+        "exit_status": 1,
+        "receipt": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "steps": [
+            {
+              "kind": "build",
+              "project": "contracts",
+              "started_ms": 0,
+              "finished_ms": 10,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "api",
+              "started_ms": 10,
+              "finished_ms": 20,
+              "status": "restored"
+            },
+            {
+              "kind": "build",
+              "project": "web",
+              "started_ms": 10,
+              "finished_ms": 20,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "checkout-e2e",
+              "started_ms": 20,
+              "finished_ms": 30,
+              "status": "built"
+            },
+            {
+              "kind": "test",
+              "project": "web",
+              "started_ms": 29,
+              "finished_ms": 40,
+              "status": "passed"
+            },
+            {
+              "kind": "test",
+              "project": "checkout-e2e",
+              "started_ms": 40,
+              "finished_ms": 50,
+              "status": "passed"
+            }
+          ]
+        },
+        "runCheck": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "ready": false,
+          "stages": [
+            {
+              "stage": 1,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 2,
+              "kind": "build",
+              "expected": 2,
+              "succeeded": 2,
+              "cleared": true
+            },
+            {
+              "stage": 3,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 4,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": false
+            },
+            {
+              "stage": 5,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": false
+            }
+          ],
+          "issues": [
+            {
+              "stage": 4,
+              "kind": "test",
+              "project": "web",
+              "code": "started_too_early",
+              "earliest_start_ms": 30
+            },
+            {
+              "stage": 5,
+              "kind": "test",
+              "project": "checkout-e2e",
+              "code": "prerequisite_incomplete",
+              "prerequisite_stage": 4
+            }
+          ]
+        }
+      },
+      {
+        "scenario": "missing_build",
+        "exit_status": 1,
+        "receipt": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "steps": [
+            {
+              "kind": "build",
+              "project": "contracts",
+              "started_ms": 0,
+              "finished_ms": 10,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "web",
+              "started_ms": 10,
+              "finished_ms": 20,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "checkout-e2e",
+              "started_ms": 20,
+              "finished_ms": 30,
+              "status": "built"
+            },
+            {
+              "kind": "test",
+              "project": "web",
+              "started_ms": 30,
+              "finished_ms": 40,
+              "status": "passed"
+            },
+            {
+              "kind": "test",
+              "project": "checkout-e2e",
+              "started_ms": 40,
+              "finished_ms": 50,
+              "status": "passed"
+            }
+          ]
+        },
+        "runCheck": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "ready": false,
+          "stages": [
+            {
+              "stage": 1,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 2,
+              "kind": "build",
+              "expected": 2,
+              "succeeded": 1,
+              "cleared": false
+            },
+            {
+              "stage": 3,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": false
+            },
+            {
+              "stage": 4,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": false
+            },
+            {
+              "stage": 5,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": false
+            }
+          ],
+          "issues": [
+            {
+              "stage": 2,
+              "kind": "build",
+              "project": "api",
+              "code": "missing"
+            },
+            {
+              "stage": 3,
+              "kind": "build",
+              "project": "checkout-e2e",
+              "code": "prerequisite_incomplete",
+              "prerequisite_stage": 2
+            },
+            {
+              "stage": 4,
+              "kind": "test",
+              "project": "web",
+              "code": "prerequisite_incomplete",
+              "prerequisite_stage": 2
+            },
+            {
+              "stage": 5,
+              "kind": "test",
+              "project": "checkout-e2e",
+              "code": "prerequisite_incomplete",
+              "prerequisite_stage": 2
+            }
+          ]
+        }
+      },
+      {
+        "scenario": "failed_test",
+        "exit_status": 1,
+        "receipt": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "steps": [
+            {
+              "kind": "build",
+              "project": "contracts",
+              "started_ms": 0,
+              "finished_ms": 10,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "api",
+              "started_ms": 10,
+              "finished_ms": 20,
+              "status": "restored"
+            },
+            {
+              "kind": "build",
+              "project": "web",
+              "started_ms": 10,
+              "finished_ms": 20,
+              "status": "built"
+            },
+            {
+              "kind": "build",
+              "project": "checkout-e2e",
+              "started_ms": 20,
+              "finished_ms": 30,
+              "status": "built"
+            },
+            {
+              "kind": "test",
+              "project": "web",
+              "started_ms": 30,
+              "finished_ms": 40,
+              "status": "passed"
+            },
+            {
+              "kind": "test",
+              "project": "checkout-e2e",
+              "started_ms": 40,
+              "finished_ms": 50,
+              "status": "failed"
+            }
+          ]
+        },
+        "runCheck": {
+          "plan_id": "47176f5391aef41e2b26692c78de35a82a694548d98e7e776ac933ac9aadc889",
+          "ready": false,
+          "stages": [
+            {
+              "stage": 1,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 2,
+              "kind": "build",
+              "expected": 2,
+              "succeeded": 2,
+              "cleared": true
+            },
+            {
+              "stage": 3,
+              "kind": "build",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 4,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 1,
+              "cleared": true
+            },
+            {
+              "stage": 5,
+              "kind": "test",
+              "expected": 1,
+              "succeeded": 0,
+              "cleared": false
+            }
+          ],
+          "issues": [
+            {
+              "stage": 5,
+              "kind": "test",
+              "project": "checkout-e2e",
+              "code": "unsuccessful",
+              "status": "failed"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

@@ -52,7 +52,22 @@ node cli.js --build-plan examples/projects.json --push BEFORE AFTER
 
 無變更時，兩套階段皆為空。遇到全量測試時，每個專案都包含在建置與測試內。以 64 張四專案相依圖和每張圖的 16 種變更組合，核對測試集合、前置建置與階段順序。Git 整合測試另驗證採用推送後的清單，即使工作目錄中的清單已經改動。[範例輸出](examples/build-plan-demo.json) · [依賴閉包驗證](test/build-plan.test.js)
 
+## 核對 CI 完工回報
+
+先取得包含建置、測試階段及 `runPlan.id` 的計畫。CI 可把自己的任務回報寫成 JSON，再用相同清單、變更輸入和選項檢查放行條件。
+
+```sh
+node cli.js --run-plan examples/projects.json apps/web/button.ts
+node cli.js --check-run receipt.json examples/projects.json apps/web/button.ts
+node examples/run_check_demo.mjs
+```
+
+回報根層的 `plan_id` 使用計畫的 SHA-256 識別碼。每筆 `steps` 包含 `kind`、`project`、`status`、`started_ms`、`finished_ms`。由同一個 CI 計時基準填入兩個時間。建置可回報 `built` 或 `restored`，測試成功回報 `passed`，兩者都接受 `failed` 或 `cancelled`。尚未完成的任務留待補回報。Git 模式的計畫識別碼也包含工具取得的版本比較資訊。
+
+同階段工作可並行。下一階段必須等上一階段全部成功，包含所有建置先於任何測試。檢查通過返回 0，漏跑、失敗或過早啟動返回 1，計畫不符、重複回報或欄位格式錯誤返回 2。範例用合成時間重跑四組實際命令，涵蓋依序放行、提早測試、漏回報建置和結帳測試失敗。[範例回報與結果](examples/run-check-demo.json) · [線上展示（私人預覽）](https://peca-github-demo.peca12968.chatgpt.site/?demo=runCheck#demos)
+
 ## 為什麼會跑這個測試？
+
 
 在清單路徑前加上 `--why 專案名稱`，可追查某項測試與本次變更的關係。下例同時修改共用契約、API 稅額計算與操作手冊。五個專案都會被選中，其中有兩個變更來源會觸發結帳測試。
 

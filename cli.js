@@ -2,12 +2,14 @@ import {readFileSync} from "node:fs";
 import {plan} from "./planner.js";
 import {parseGitPaths, readPullRequest, readPush, readWorktree} from "./git-input.js";
 import {suiteStages} from "./suite-stages.js";
+import {checkRun, runPlan} from "./run-check.js";
 
-const usage = "Usage: node cli.js [--build-plan] [--why PROJECT | --suites] MANIFEST [--git BASE HEAD | --push BEFORE AFTER | --worktree | --stdin0 | -- FILE ... | FILE ...]";
+const usage = "Usage: node cli.js [--build-plan | --run-plan | --check-run RECEIPT] [--why PROJECT | --suites] MANIFEST [--git BASE HEAD | --push BEFORE AFTER | --worktree | --stdin0 | -- FILE ... | FILE ...]";
 try {
   const input = process.argv.slice(2);
-  const buildPlan = input[0] === "--build-plan";
-  if (buildPlan) input.shift();
+  const mode = ["--build-plan", "--run-plan", "--check-run"].includes(input[0]) ? input.shift() : null;
+  const receiptPath = mode === "--check-run" ? input.shift() : null;
+  if (mode === "--check-run" && !receiptPath) throw new Error(usage);
   const suites = input[0] === "--suites";
   let why = null;
   if (suites) input.shift();
@@ -34,9 +36,17 @@ try {
     }
     manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   }
-  const report = plan(manifest, files, fullReason, why, {buildPlan});
+  const report = plan(manifest, files, fullReason, why, {buildPlan: mode !== null});
   if (comparison) report.comparison = comparison;
   if (suites) report.suiteStages = suiteStages(manifest, report.stages);
+  if (mode === "--run-plan" || mode === "--check-run") {
+    const expected = runPlan(report, manifest);
+    report.runPlan = expected;
+    if (mode === "--check-run") {
+      report.runCheck = checkRun(expected, JSON.parse(readFileSync(receiptPath, "utf8")));
+      if (!report.runCheck.ready) process.exitCode = 1;
+    }
+  }
   console.log(JSON.stringify(report, null, 2));
 } catch (error) {
   console.error(error.message);

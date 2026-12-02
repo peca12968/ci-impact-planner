@@ -301,6 +301,27 @@ test("a directory alias resolves to the tracked manifest even if its parent only
   assert.equal(report.selected, 5);
 });
 
+test("execution receipts are rejected when a push has the same scope but a different commit", t => {
+  const f = fixture(t);
+  f.write("apps/web/button.ts", "first");
+  const first = f.save("first");
+  f.write("apps/web/button.ts", "second");
+  const second = f.save("second");
+  const plan = head => {
+    const output = f.push(f.base, head, undefined, undefined, ["--run-plan"]);
+    assert.equal(output.status, 0, output.stderr);
+    return JSON.parse(output.stdout).runPlan;
+  };
+  const before = plan(first), after = plan(second);
+  assert.deepEqual(before.stages, after.stages);
+  assert.notEqual(before.id, after.id);
+  f.write("receipt.json", JSON.stringify({ plan_id: before.id, steps: [] }));
+  const rejected = f.push(f.base, second, undefined, undefined, ["--check-run", "receipt.json"]);
+  assert.equal(rejected.status, 2);
+  assert.equal(rejected.stdout, "");
+  assert.match(rejected.stderr, /does not match this plan/);
+});
+
 test("unrelated histories, unknown refs and unavailable manifests emit no partial JSON", t => {
   const f = fixture(t);
   const orphan = f.git("commit-tree", f.git("rev-parse", "HEAD^{tree}"), "-m", "unrelated");

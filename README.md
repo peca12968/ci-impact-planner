@@ -21,6 +21,8 @@
 
 核對的是部署清單回報的來源提交，和指定流程的最新推送嘗試。候選已通過 CI 時，若網站仍是候選提交的祖先，顯示「CI 通過，等待部署」。若版本分岔、網站比目標更新，或最新 CI 未通過，畫面會列出原因。缺少部署清單、提交關係或 CI 時，顯示證據不足。離線輸入會標明資料來自使用者。
 
+可逐行填入必跑作業的 GitHub 顯示名稱，包括矩陣參數。即使流程整體為成功，每個必跑作業仍須在同一 run 和同一次嘗試中出現一次並通過。畫面會列出略過、失敗、執行中、缺少或同名的作業。若只重跑部分作業，前一次的結果不會拿來補最新一輪。範例可重現流程整體成功但 Windows 作業被略過。本站即時查核會要求整合、Linux Node 22 與 Windows Node 24 作業。
+
 在命令列可使用同一套判定：
 
 ```sh
@@ -28,7 +30,7 @@ node release-cli.js examples/release-target.json examples/release-evidence.json
 node release-cli.js target.json deployment-evidence.json --github
 ```
 
-輸出為 JSON。結束碼 0 表示發布已驗證，1 表示尚未驗證，2 表示輸入格式有誤。部署清單的 `artifact` 物件包含完整 `repository`（`owner/repository`）及 `commit`（40 位 SHA）。隨附的離線範例也展示 `runs` 和 `comparison` 欄位。使用 `--github` 時保留輸入的部署清單，重新查詢公開 GitHub 上的 CI 與提交關係。[測試](test/release-check.test.js)涵蓋舊回報、重跑、分岔和 GitHub 讀取失敗。
+輸出為 JSON。結束碼 0 表示發布已驗證，1 表示尚未驗證，2 表示輸入格式有誤。部署清單的 `artifact` 物件包含完整 `repository`（`owner/repository`）及 `commit`（40 位 SHA）。隨附的離線範例也展示 `runs` 和 `comparison` 欄位。候選目標有 `requiredJobs` 時，`jobReport` 須保留 `repository`、`runId`、`attempt`、`totalCount` 與完整 `jobs` 名單，格式可見試玩下載。使用 `--github` 時保留輸入的部署清單，重新查詢公開 GitHub 上的 CI、該次作業和提交關係。[測試](test/release-check.test.js)涵蓋舊回報、重跑、分岔、略過、分頁及作業證據缺漏。
 
 ## 一分鐘示範
 

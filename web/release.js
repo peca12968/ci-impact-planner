@@ -4,7 +4,10 @@ import { collectRelease, readBranchCommit } from "./release-github.js";
 const byId = id => document.getElementById(id);
 const form = byId("release");
 const targetKeys = ["repository","branch","workflow","commit"];
-const siteTarget = { repository:"peca12968/ci-impact-planner", branch:"main", workflow:"system.yml" };
+const siteTarget = {
+  repository:"peca12968/ci-impact-planner", branch:"main", workflow:"system.yml",
+  requiredJobs:["suite-integration", "verify (22, ubuntu-latest)", "verify (24, windows-latest)"],
+};
 const labels = {
   decision: {
     verified:"發布已驗證", waiting_for_ci:"等待 CI 完成", waiting_for_deploy:"CI 通過，等待部署",
@@ -17,16 +20,21 @@ const labels = {
   },
   ci: { success:"通過", failed:"未通過", pending:"執行中或排隊中", unmatched:"與候選提交、分支或流程不符",
     missing:"未取得指定流程的回報", unknown:"回報狀態未確認" },
+  job: { success:"通過", skipped:"被略過", failed:"未通過", pending:"執行中或排隊中",
+    missing:"本次執行缺少此作業", ambiguous:"本次執行有重複名稱", unavailable:"未取得本次作業證據", unknown:"作業結果未確認" },
 };
 
 let output, busy = false;
 
 function targetFromForm() {
-  return Object.fromEntries(targetKeys.map(key => [key, byId(key).value.trim()]));
+  const fields = Object.fromEntries(targetKeys.map(key => [key, byId(key).value.trim()]));
+  const requiredJobs = byId("required-jobs").value.split("\n").map(name => name.trim()).filter(Boolean);
+  return requiredJobs.length ? { ...fields, requiredJobs } : fields;
 }
 
 function writeInputs(target, evidence) {
   for (const key of targetKeys) byId(key).value = target[key];
+  byId("required-jobs").value = (target.requiredJobs ?? []).join("\n");
   byId("evidence").value = JSON.stringify(evidence, null, 2);
 }
 
@@ -63,7 +71,7 @@ function fact(label, text, style) {
 function render(target, evidence, source, notices = []) {
   const report = assessRelease(target, evidence);
   output = { source, evidence, ...report, notices };
-  const { decision, deployment, ci } = report;
+  const { decision, deployment, ci, jobChecks = [] } = report;
   const verdict = byId("verdict"), runLink = byId("run-link");
   verdict.textContent = labels.decision[decision];
   verdict.dataset.ready = String(decision === "verified");
@@ -77,6 +85,9 @@ function render(target, evidence, source, notices = []) {
     ...fact("部署狀態", labels.deployment[deployment.status]),
     ...fact("指定 CI", labels.ci[ci.status] + (ci.attempt ? " · 第 " + ci.attempt + " 次嘗試" : "")),
   );
+  byId("job-checks").replaceChildren(...jobChecks.map(({ name, status }) =>
+    Object.assign(document.createElement("li"), { textContent:name + " · " + labels.job[status] })));
+  byId("job-results").hidden = !jobChecks.length;
   byId("notices").replaceChildren(...notices.map(value => Object.assign(document.createElement("li"), { textContent:value })));
   byId("notices").hidden = !notices.length;
   runLink.hidden = !ci.url || source === "sample";

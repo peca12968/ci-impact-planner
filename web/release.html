@@ -26,6 +26,7 @@
             <option value="verified">線上版本與 CI 相符</option>
             <option value="pending">最新一輪 CI 仍在跑</option>
             <option value="diverged">提交歷史分岔</option>
+            <option value="requiredSkipped">流程通過，必跑作業被略過</option>
           </select>
           <button id="sample" type="button">載入範例</button>
         </div>
@@ -37,6 +38,8 @@
         </div>
         <label for="commit">候選提交 SHA</label>
         <input id="commit" name="commit" autocomplete="off" spellcheck="false" maxlength="40" required>
+        <label for="required-jobs">必跑作業（選填，每行一個完整名稱）</label>
+        <textarea id="required-jobs" rows="3" maxlength="4100" spellcheck="false" placeholder="verify (24, windows-latest)"></textarea>
         <label for="evidence">部署與 CI 證據 JSON</label>
         <textarea id="evidence" rows="9" spellcheck="false" aria-describedby="hint" required></textarea>
         <p class="hint" id="hint">可貼入 CLI 的輸入。查詢 GitHub 時使用上方的提交與清單中的部署版本。</p>
@@ -54,8 +57,12 @@
           <p id="verdict"></p>
           <p class="hint" id="provenance"></p>
           <dl class="release-results" id="facts"></dl>
+          <section id="job-results" aria-labelledby="jobs-heading" hidden>
+            <h3 id="jobs-heading">必跑作業結果</h3>
+            <ul id="job-checks"></ul>
+          </section>
           <ul id="notices" hidden></ul>
-          <p><a id="run-link" hidden>查看 GitHub Actions 回報</a></p>
+          <p><a id="run-link" hidden>查看本次 GitHub Actions 回報</a></p>
           <button id="export" type="button">下載查核 JSON</button>
         </div>
       </section>

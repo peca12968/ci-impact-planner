@@ -1,4 +1,4 @@
-import { releaseSource, releaseTarget } from "./release-check.js";
+import { assessRelease, maxAttemptJobs, releaseSource, releaseTarget } from "./release-check.js";
 
 const github = "https://api.github.com/repos/";
 const sha = /^[a-f\d]{40}$/i;
@@ -32,6 +32,27 @@ function runEvidence(run) {
   };
 }
 
+async function readAttemptJobs(spec, ci, fetcher) {
+  const endpoint = spec.repository + "/actions/runs/" + ci.id + "/attempts/" + ci.attempt + "/jobs";
+  const jobs = [];
+  let totalCount;
+  for (let page = 1; page <= maxAttemptJobs / 100; page++) {
+    const data = await githubJson(endpoint + "?per_page=100&page=" + page, fetcher);
+    if (!Number.isSafeInteger(data?.total_count) || data.total_count < 0 || data.total_count > maxAttemptJobs ||
+        (totalCount !== undefined && totalCount !== data.total_count) || !Array.isArray(data.jobs) ||
+        data.jobs.length !== Math.min(100, data.total_count - jobs.length)) {
+      throw new Error("GitHub 未回傳完整且一致的作業清單。");
+    }
+    totalCount = data.total_count;
+    for (const job of data.jobs) {
+      const { id, name, run_id, run_attempt, head_sha, status, conclusion } = job ?? {};
+      jobs.push({ id, name, run_id, run_attempt, head_sha, status, conclusion });
+    }
+    if (jobs.length === totalCount) return { repository:spec.repository, runId:ci.id, attempt:ci.attempt, totalCount, jobs };
+  }
+  throw new Error("GitHub 未回傳完整且一致的作業清單。");
+}
+
 export async function collectRelease(input, artifact, fetcher = fetch) {
   const spec = releaseTarget(input);
   const params = new URLSearchParams({ head_sha:spec.commit, branch:spec.branch, event:"push", per_page:"20" });
@@ -57,6 +78,16 @@ export async function collectRelease(input, artifact, fetcher = fetch) {
     };
   } else if (comparisonResult.status === "rejected") {
     notices.push("提交關係未取得。" + comparisonResult.reason.message);
+  }
+  if (spec.requiredJobs?.length) {
+    const { ci } = assessRelease(spec, evidence);
+    if (ci.id) {
+      try {
+        evidence.jobReport = await readAttemptJobs(spec, ci, fetcher);
+      } catch (error) {
+        notices.push("必跑作業未取得。" + error.message);
+      }
+    }
   }
   return { evidence, notices };
 }
